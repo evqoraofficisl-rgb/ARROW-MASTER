@@ -96,7 +96,8 @@ $('undoBtn').addEventListener('click',()=>{const s=history.pop();if(!s)return;ar
 $('hintBtn').addEventListener('click',()=>{const a=arrows.find(v=>!v.gone&&canExit(v).ok);if(!a){setMessage('No clear arrow yet. Find the blocker.');sound('blocked');return;}const el=document.querySelector('.arrow[data-id="'+a.id+'"]');if(el){el.classList.add('hint');setTimeout(()=>el.classList.remove('hint'),1300);}sound('hint');buzz(12);setMessage('Try the glowing arrow.');});
 function renderLevels(){const grid=$('levelGrid');grid.innerHTML='';for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='leveltile'+(i>unlocked?' locked':'')+(stars[i]?' done':'');b.disabled=i>unlocked;b.innerHTML=i+'<small>'+(stars[i]?'★'.repeat(stars[i]):i>unlocked?'LOCKED':'PLAY')+'</small>';b.addEventListener('click',()=>startLevel(i));grid.appendChild(b);}}
 $('settingsBtn').addEventListener('click',()=>{vibrate=!vibrate;persist();$('settingsBtn').textContent=vibrate?'⚙':'⚙';setMessage('Vibration '+(vibrate?'on':'off')+' · Sound toggle is in game.');});
-$('soundBtn').addEventListener('click',()=>{muted=!muted;persist();$('soundBtn').innerHTML='<b>'+(muted?'🔇':'♫')+'</b>'+(muted?'MUTED':'SOUND');if(!muted)sound('tap');});\n$('vibBtn').addEventListener('click',()=>{vibrate=!vibrate;persist();$('vibBtn').innerHTML='<b>'+(vibrate?'⌁':'×')+'</b>'+(vibrate?'VIB ON':'VIB OFF');if(vibrate)buzz(12);});
+$('soundBtn').addEventListener('click',()=>{muted=!muted;persist();$('soundBtn').innerHTML='<b>'+(muted?'🔇':'♫')+'</b>'+(muted?'MUTED':'SOUND');if(!muted)sound('tap');});
+$('vibBtn').addEventListener('click',()=>{vibrate=!vibrate;persist();$('vibBtn').innerHTML='<b>'+(vibrate?'⌁':'×')+'</b>'+(vibrate?'VIB ON':'VIB OFF');if(vibrate)buzz(12);});
 setMode(mode);renderLevels();
 </script>
 </body></html>
