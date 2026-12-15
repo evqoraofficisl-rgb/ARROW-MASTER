@@ -87,7 +87,7 @@ function renderHudOnly(){$('movesNum').textContent=mode==='moves'?moves+'/'+LEVE
 function finish(win){if(!active)return;active=false;if(win){const limit=LEVELS[level-1].limit,remaining=mode==='moves'?Math.max(0,limit-moves):0,earned=mode==='relaxed'?2:(remaining>=Math.ceil(limit*.45)?3:remaining>0?2:1);stars[level]=Math.max(stars[level]||0,earned);unlocked=Math.max(unlocked,Math.min(10,level+1));persist();sound('win');$('modalTitle').textContent='Level Clear!';$('modalStars').textContent='★'.repeat(earned)+'☆'.repeat(3-earned);$('modalText').textContent='You cleared every arrow. Great thinking!';$('modalPrimary').textContent=level===10?'PLAY AGAIN':'NEXT LEVEL →';}else{$('modalTitle').textContent='Out of moves';$('modalStars').textContent='↻';$('modalText').textContent='Try a different order. You can undo or restart the level.';$('modalPrimary').textContent='TRY AGAIN';} $('modalSecondary').textContent='LEVEL SELECT';$('modal').classList.add('show');}
 $('modalPrimary').addEventListener('click',()=>{$('modal').classList.remove('show');if(level<10&&arrows.every(a=>a.gone))startLevel(level+1);else startLevel(level);});
 $('modalSecondary').addEventListener('click',()=>{$('modal').classList.remove('show');renderLevels();show('levels');});
-$('playBtn').addEventListener('click',()=>startLevel(Math.min(unlocked,10)));
+$('playBtn').addEventListener('click',()=>startLevel(Math.min(level,unlocked)));
 $('levelsBtn').addEventListener('click',()=>{renderLevels();show('levels');});
 $('backHome').addEventListener('click',()=>show('home'));
 $('homeBtn').addEventListener('click',()=>{active=false;show('home');});
