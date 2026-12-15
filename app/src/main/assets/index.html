@@ -68,8 +68,20 @@ g.appendChild(head);v.appendChild(g);return v
 function makeLevel(){
 cols=8;rows=12;tiles=[];
 let cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y});
-for(let i=cells.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
-cells.forEach(({x,y})=>{let dIndex=Math.floor(Math.random()*4);tiles.push({x,y,d:dirs[dIndex],dIndex,pathIndex:Math.floor(Math.random()*6),on:true,busy:false})});
+const cx=(cols-1)/2,cy=(rows-1)/2;
+cells.sort((a,b)=>((a.x-cx)**2+(a.y-cy)**2)-((b.x-cx)**2+(b.y-cy)**2));
+for(const cell of cells){
+let available=dirs.map((d,i)=>({d,i})).filter(({d})=>{
+let x=cell.x+d.dx,y=cell.y+d.dy;
+while(x>=0&&y>=0&&x<cols&&y<rows){
+if(tiles.some(q=>q.x===x&&q.y===y&&q.on))return false;
+x+=d.dx;y+=d.dy
+}
+return true
+});
+let pick=available[Math.floor(Math.random()*available.length)];
+tiles.push({x:cell.x,y:cell.y,d:pick.d,dIndex:pick.i,pathIndex:Math.floor(Math.random()*6),on:true,busy:false})
+}
 tiles.sort((a,b)=>a.y-b.y||a.x-b.x);locked=false;render()
 }
 function updateStatus(){
