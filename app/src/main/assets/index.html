@@ -36,26 +36,40 @@ let level=1,paths=[],hearts=3,locked=false;
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 function makeLevel(){
- paths=[]; const blocked=new Set(); let wanted=Math.min(38,26+Math.floor(level*.6)), attempts=0;
- while(paths.length<wanted && attempts++<9000){
-  let x=Math.floor(Math.random()*cols),y=Math.floor(Math.random()*rows),cells=[{x,y}],seen=new Set([x+','+y]);
-  let len=2+Math.floor(Math.random()*5);
-  for(let k=1;k<len;k++){
-   let opts=dirs.map(d=>({x:cells[cells.length-1].x+d.dx,y:cells[cells.length-1].y+d.dy}))
-    .filter(p=>p.x>=0&&p.y>=0&&p.x<cols&&p.y<rows&&!blocked.has(p.x+','+p.y)&&!seen.has(p.x+','+p.y));
-   if(!opts.length)break;
-   let p=opts[Math.floor(Math.random()*opts.length)];cells.push(p);seen.add(p.x+','+p.y);
+ paths=[]; const occupied=new Set(), spacing=new Set();
+ const wanted=Math.min(34,20+Math.floor(level*.45)); let attempts=0;
+ // Build in reverse escape order: each newly placed arrow has a clear ray,
+ // so removing arrows from newest to oldest always leaves a solvable board.
+ while(paths.length<wanted && attempts++<18000){
+  const head={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};
+  const d=dirs[Math.floor(Math.random()*dirs.length)];
+  let rx=head.x+d.dx, ry=head.y+d.dy, rayClear=true;
+  while(rx>=0&&ry>=0&&rx<cols&&ry<rows){
+   if(occupied.has(rx+','+ry)){rayClear=false;break}
+   rx+=d.dx;ry+=d.dy;
   }
-  if(cells.length<2)continue;
-  if(Math.random()<.5)cells.reverse();
-  const head=cells[cells.length-1],prev=cells[cells.length-2];
-  const d={dx:Math.sign(head.x-prev.x),dy:Math.sign(head.y-prev.y)};
-  paths.push({cells,head,d,on:true,busy:false});
-  // Keep a full empty cell around every other arrow so separate arrows never touch.
+  if(!rayClear)continue;
+  const cells=[head], local=new Set([head.x+','+head.y]);
+  const prev={x:head.x-d.dx,y:head.y-d.dy};
+  if(prev.x<0||prev.y<0||prev.x>=cols||prev.y>=rows||spacing.has(prev.x+','+prev.y))continue;
+  cells.unshift(prev);local.add(prev.x+','+prev.y);
+  const target=3+Math.floor(Math.random()*4);
+  while(cells.length<target){
+   const tail=cells[0];
+   const opts=dirs.map(v=>({x:tail.x+v.dx,y:tail.y+v.dy}))
+    .filter(p=>p.x>=0&&p.y>=0&&p.x<cols&&p.y<rows&&!spacing.has(p.x+','+p.y)&&!local.has(p.x+','+p.y));
+   if(!opts.length)break;
+   const next=opts[Math.floor(Math.random()*opts.length)];
+   cells.unshift(next);local.add(next.x+','+next.y);
+  }
+  if(cells.length<3)continue;
+  const path={cells,head,d,on:true,busy:false};
+  paths.push(path);
   cells.forEach(c=>{
+   occupied.add(c.x+','+c.y);
    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-    let nx=c.x+ox,ny=c.y+oy;
-    if(nx>=0&&ny>=0&&nx<cols&&ny<rows)blocked.add(nx+','+ny);
+    const nx=c.x+ox,ny=c.y+oy;
+    if(nx>=0&&ny>=0&&nx<cols&&ny<rows)spacing.add(nx+','+ny);
    }
   });
  }
@@ -92,12 +106,12 @@ function tap(i,g){
  if(locked)return;const p=paths[i];if(!p||!p.on||p.busy)return;p.busy=true;
  if(canExit(p)){
   $('message').textContent='Arrow is moving out…';
-  const tx=p.d.dx*1200,ty=p.d.dy*1600;
+  const tx=p.d.dx*1450,ty=p.d.dy*1750;
   const motion=g.animate([
    {transform:'translate(0px,0px) scale(1)',opacity:1,offset:0},
    {transform:`translate(${tx*.72}px,${ty*.72}px) scale(1.035)`,opacity:1,offset:.72},
    {transform:`translate(${tx}px,${ty}px) scale(.96)`,opacity:0,offset:1}
-  ],{duration:760,easing:'cubic-bezier(.22,.72,.25,1)',fill:'forwards'});
+  ],{duration:1050,easing:'cubic-bezier(.16,.78,.22,1)',fill:'forwards'});
   motion.onfinish=()=>{p.on=false;p.busy=false;render();if(!paths.some(q=>q.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}};
  }else{
   hearts--;$('hearts').textContent=Array.from({length:3},(_,j)=>j<hearts?'♥':'♡').join(' ');
