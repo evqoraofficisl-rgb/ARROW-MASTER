@@ -3,35 +3,55 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1020"><title>ARROW MASTER</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202c50,#0b1020 65%);color:#f4f7ff;font-family:Arial,sans-serif;min-height:100vh}
-.wrap{max-width:520px;margin:auto;padding:22px 16px 30px}.brand{text-align:center;font-size:13px;letter-spacing:5px;color:#8ea7ff;font-weight:800}
-h1{text-align:center;margin:8px 0 4px;font-size:34px;letter-spacing:2px}.sub{text-align:center;color:#9eabc9;font-size:13px;margin-bottom:20px}
-.stats{display:flex;gap:10px;margin:14px 0}.stat{flex:1;background:#17213b;border:1px solid #29385e;border-radius:14px;padding:11px;text-align:center}
-.stat small{display:block;color:#93a4cc;font-size:10px;letter-spacing:1px}.stat b{font-size:20px}
-.panel{background:#121b31;border:1px solid #29385e;border-radius:20px;padding:14px;box-shadow:0 14px 40px #0005}
-#board{display:grid;gap:6px;touch-action:manipulation}.tile{aspect-ratio:1;border:1px solid #34466f;border-radius:10px;background:linear-gradient(145deg,#26385f,#182542);color:#dce7ff;font-size:clamp(21px,7vw,34px);font-weight:bold;display:flex;align-items:center;justify-content:center;user-select:none}
-.tile.gone{visibility:hidden}.tile:active{transform:scale(.93)}
-.controls{display:flex;gap:9px;margin-top:14px}.btn{flex:1;border:0;border-radius:12px;padding:13px 8px;font-weight:800;font-size:13px;color:white;background:#344a7b}.btn.primary{background:linear-gradient(135deg,#627eff,#8b5cf6)}
-.note{text-align:center;color:#aab7d5;font-size:12px;line-height:1.5;margin:14px 4px 4px}.message{text-align:center;min-height:24px;margin:10px 0 0;color:#70e7cc;font-weight:700;font-size:13px}
-.overlay{position:fixed;inset:0;background:#050916df;display:none;align-items:center;justify-content:center;padding:24px}.modal{width:100%;max-width:360px;background:#182442;border:1px solid #52689b;border-radius:22px;padding:25px;text-align:center}.modal p{color:#b6c4e2;font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#202c50,#0b1020 65%);color:#f4f7ff;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:auto;padding:18px 12px 26px}
+.brand{text-align:center;font-size:12px;letter-spacing:4px;color:#8ea7ff;font-weight:800}
+h1{text-align:center;margin:7px 0 3px;font-size:32px;letter-spacing:2px}
+.sub{text-align:center;color:#9eabc9;font-size:12px;margin-bottom:14px}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stat{flex:1;background:#17213b;border:1px solid #29385e;border-radius:13px;padding:9px 5px;text-align:center}
+.stat small{display:block;color:#93a4cc;font-size:9px;letter-spacing:1px}
+.stat b{font-size:18px}
+#hearts{color:#ff6685;letter-spacing:2px;font-size:17px}
+.panel{background:#101a30;border:1px solid #29385e;border-radius:18px;padding:9px;box-shadow:0 14px 40px #0005}
+#board{display:grid;gap:1px;touch-action:manipulation;user-select:none}
+.arrow{appearance:none;border:0;background:transparent;color:#e5edff;padding:0;margin:0;aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5.6vw,29px);font-weight:900;line-height:1;text-shadow:0 2px 10px #8daeff55;border-radius:5px}
+.arrow:active{transform:scale(.82);background:#ffffff12}
+.arrow.gone{visibility:hidden;pointer-events:none}
+.controls{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;border:0;border-radius:11px;padding:12px 6px;font-weight:800;font-size:12px;color:white;background:#344a7b}
+.btn.primary{background:linear-gradient(135deg,#627eff,#8b5cf6)}
+.note{text-align:center;color:#aab7d5;font-size:11px;line-height:1.45;margin:12px 4px 4px}
+.message{text-align:center;min-height:22px;margin:9px 0 0;color:#70e7cc;font-weight:700;font-size:12px}
+.overlay{position:fixed;inset:0;background:#050916eF;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}
+.modal{width:100%;max-width:360px;background:#182442;border:1px solid #52689b;border-radius:20px;padding:23px;text-align:center}
+.modal p{color:#b6c4e2;font-size:14px;line-height:1.5}
 </style></head><body><main class="wrap">
 <div class="brand">A NEW BRAIN CHALLENGE</div><h1>ARROW MASTER</h1><div class="sub">CLEAR THE PATH · THINK AHEAD</div>
-<div class="stats"><div class="stat"><small>LEVEL</small><b id="level">1</b></div><div class="stat"><small>MOVES</small><b id="moves">0</b></div><div class="stat"><small>TILES LEFT</small><b id="left">0</b></div></div>
-<section class="panel"><div id="board"></div><div class="message" id="message">Tap an arrow with a clear path to the edge.</div></section>
-<div class="controls"><button class="btn primary" id="hint">💡 HINT</button><button class="btn" id="restart">↻ RESTART</button><button class="btn" id="next">NEXT LEVEL ›</button></div>
-<p class="note">Remove arrows only when their path to the board's edge is clear. Clear every arrow to finish the level. Works offline.</p>
-</main><div class="overlay" id="overlay"><div class="modal"><h2>LEVEL CLEARED!</h2><p>Great thinking. Ready for the next puzzle?</p><button class="btn primary" id="continue">CONTINUE</button></div></div>
+<div class="stats">
+ <div class="stat"><small>LEVEL</small><b id="level">1</b></div>
+ <div class="stat"><small>ARROWS LEFT</small><b id="left">0</b></div>
+ <div class="stat"><small>HEARTS</small><b id="hearts">♥ ♥ ♥</b></div>
+</div>
+<section class="panel"><div id="board"></div><div class="message" id="message">Tap an arrow only when its path to the edge is clear.</div></section>
+<div class="controls"><button class="btn primary" id="hint">💡 HINT</button><button class="btn" id="restart">↻ RESTART</button></div>
+<p class="note">Clear the arrows by sending them off the board. A blocked arrow costs one heart. You have three hearts.</p>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">LEVEL CLEARED!</h2><p id="modalText">Great thinking. Ready for the next puzzle?</p><button class="btn primary" id="modalButton">CONTINUE</button></div></div>
 <script>
 const dirs=[{s:"↑",dx:0,dy:-1},{s:"→",dx:1,dy:0},{s:"↓",dx:0,dy:1},{s:"←",dx:-1,dy:0}];
-let level=1,moves=0,tiles=[],n=4,solved=false;
+let level=1,moves=0,tiles=[],n=8,hearts=3,solved=false;
 const $=id=>document.getElementById(id);
 function canExit(i,arr=tiles){const t=arr[i];if(!t||!t.on)return false;let x=t.x+t.d.dx,y=t.y+t.d.dy;while(x>=0&&y>=0&&x<n&&y<n){if(arr.some(q=>q.on&&q.x===x&&q.y===y))return false;x+=t.d.dx;y+=t.d.dy}return true}
 function solvable(arr){let c=arr.map(t=>({...t})),left=c.length;while(left){let i=c.findIndex((t,k)=>t.on&&canExit(k,c));if(i<0)return false;c[i].on=false;left--}return true}
-function makeLevel(){n=Math.min(6,4+Math.floor((level-1)/4));tiles=[];for(let tries=0;tries<500;tries++){let a=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)a.push({x,y,d:dirs[Math.floor(Math.random()*4)],on:true});if(solvable(a)){tiles=a;break}}if(!tiles.length){for(let y=0;y<n;y++)for(let x=0;x<n;x++)tiles.push({x,y,d:dirs[(x+y)%4],on:true})}moves=0;solved=false;render()}
-function render(){$("level").textContent=level;$("moves").textContent=moves;$("left").textContent=tiles.filter(t=>t.on).length;const b=$("board");b.style.gridTemplateColumns=`repeat(${n},1fr)`;b.innerHTML="";tiles.forEach((t,i)=>{let e=document.createElement("button");e.className="tile"+(!t.on?" gone":"");e.textContent=t.d.s;e.onclick=()=>tap(i);b.appendChild(e)})}
-function tap(i){if(solved||!tiles[i].on)return;if(canExit(i)){tiles[i].on=false;moves++;$("message").textContent="Nice move!";render();if(!tiles.some(t=>t.on)){solved=true;$("overlay").style.display="flex"}}else $("message").textContent="Path blocked — choose another arrow."}
-$("hint").onclick=()=>{let i=tiles.findIndex((t,k)=>t.on&&canExit(k));$("message").textContent=i<0?"No available move. Restart this puzzle.":"Hint: try the "+tiles[i].d.s+" arrow in row "+(tiles[i].y+1)+", column "+(tiles[i].x+1)+"."};
-$("restart").onclick=()=>{makeLevel();$("message").textContent="Puzzle restarted."};
-function next(){level++;makeLevel();$("message").textContent="New level — plan your moves!"}
-$("next").onclick=next;$("continue").onclick=()=>{$("overlay").style.display="none";next()};makeLevel();
+function makeLevel(){n=Math.min(10,8+Math.floor((level-1)/5));tiles=[];for(let tries=0;tries<700;tries++){let a=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)a.push({x,y,d:dirs[Math.floor(Math.random()*4)],on:true});if(solvable(a)){tiles=a;break}}if(!tiles.length){for(let y=0;y<n;y++)for(let x=0;x<n;x++)tiles.push({x,y,d:dirs[(x+y)%4],on:true})}moves=0;solved=false;render()}
+function render(){$("level").textContent=level;$("left").textContent=tiles.filter(t=>t.on).length;$("hearts").textContent=Array.from({length:3},(_,i)=>i<hearts?"♥":"♡").join(" ");const b=$("board");b.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;b.innerHTML="";tiles.forEach((t,i)=>{let e=document.createElement("button");e.type="button";e.className="arrow"+(!t.on?" gone":"");e.textContent=t.d.s;e.setAttribute("aria-label",t.on?"Arrow":"Cleared");e.onclick=()=>tap(i);b.appendChild(e)})}
+function loseHeart(){hearts--;render();if(hearts<=0){solved=true;$("modalTitle").textContent="GAME OVER";$("modalText").textContent="All three hearts are used. The game will restart from Level 1."; $("modalButton").textContent="START AGAIN";$("overlay").style.display="flex"}else{$("message").textContent="Blocked! One heart lost. Be careful.";}}
+function tap(i){if(solved||!tiles[i].on)return;if(canExit(i)){tiles[i].on=false;moves++;$("message").textContent="Great move!";render();if(!tiles.some(t=>t.on)){solved=true;$("modalTitle").textContent="LEVEL CLEARED!";$("modalText").textContent="All arrows cleared. Ready for the next level?";$("modalButton").textContent="CONTINUE";$("overlay").style.display="flex"}}else loseHeart()}
+$("hint").onclick=()=>{let i=tiles.findIndex((t,k)=>t.on&&canExit(k));$("message").textContent=i<0?"No safe arrow found. Try another strategy.":"Hint: tap the "+tiles[i].d.s+" arrow."};
+function startAgain(){level=1;hearts=3;$("overlay").style.display="none";makeLevel();$("message").textContent="New game started from Level 1."}
+$("restart").onclick=()=>{hearts=3;$("overlay").style.display="none";makeLevel();$("message").textContent="Level restarted with three hearts."};
+$("modalButton").onclick=()=>{if(hearts<=0){startAgain()}else{$("overlay").style.display="none";level++;makeLevel();$("message").textContent="New level — plan your moves!"}};
+makeLevel();
 </script></body></html>
