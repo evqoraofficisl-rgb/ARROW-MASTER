@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        web.setBackgroundColor(0xFF0B1020);
+        web.setBackgroundColor(0xFFFFFFFF);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
