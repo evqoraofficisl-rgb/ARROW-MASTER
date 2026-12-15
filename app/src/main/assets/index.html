@@ -12,16 +12,16 @@
 .pill{background:#f0f4fa;color:#596579;border-radius:20px;padding:12px 10px;font-size:18px;font-weight:700;text-align:center;white-space:nowrap}
 .hearts{font-size:34px;letter-spacing:4px;color:#ff4141;text-align:center;white-space:nowrap}
 .board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 0;min-height:0}
-#board{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:0;aspect-ratio:8/12;max-height:calc(100vh - 340px);min-height:420px;touch-action:manipulation}
-.arrow{border:0;background:transparent;padding:1px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{width:100%;height:auto;aspect-ratio:8/12;max-height:calc(100vh - 340px);min-height:420px;touch-action:manipulation;overflow:visible;display:block}
+
 .arrow svg{width:100%;height:100%;overflow:visible}
-.arrow path{fill:none;stroke:#071849;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}.arrow .head{fill:#071849;stroke:none}
-.arrow .head{fill:#071849;stroke:none}
-.arrow:active{opacity:.8}.arrow.gone{visibility:hidden;pointer-events:none}
-.arrow{transition:transform .28s ease,opacity .28s ease;will-change:transform,opacity}
-.arrow.moving{opacity:0}
-.arrow.shake{animation:blockedShake .28s ease}
-@keyframes blockedShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+
+
+
+
+
+20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .boosters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 12px 4px;margin-top:auto}
 .boost{position:relative;border:0;background:#fff;border-radius:50%;width:min(21vw,82px);height:min(21vw,82px);max-width:82px;max-height:82px;justify-self:center;box-shadow:0 3px 12px #8aa2c744, inset 0 0 0 2px #f2f6fb;font-size:32px}
 .count{position:absolute;right:-3px;top:-5px;background:#4597f5;color:white;border-radius:20px;padding:5px 9px;font-size:15px;font-weight:700}
@@ -39,89 +39,73 @@
 </main>
 <div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">LEVEL CLEARED!</h2><p id="modalText">Great work!</p><button class="action" id="modalButton">NEXT LEVEL</button></div></div>
 <script>
-const dirs=[{s:"↑",dx:0,dy:-1},{s:"→",dx:1,dy:0},{s:"↓",dx:0,dy:1},{s:"←",dx:-1,dy:0}];
-let level=1,cols=8,rows=12,tiles=[],hearts=3,locked=false;
+const cols=8, rows=12, dirs=[{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+let level=1,paths=[],hearts=3,locked=false;
 const $=id=>document.getElementById(id);
-function canExit(i){const t=tiles[i];if(!t||!t.on)return false;let x=t.x+t.d.dx,y=t.y+t.d.dy;while(x>=0&&y>=0&&x<cols&&y<rows){if(tiles.some(q=>q.on&&q.x===x&&q.y===y))return false;x+=t.d.dx;y+=t.d.dy}return true}
-function svgFor(t){
-const patterns=[
-'M50 94 C18 82 78 72 42 58 S72 32 50 12',
-'M50 94 C82 82 22 72 58 58 S28 32 50 12',
-'M50 94 Q12 78 56 68 T34 42 Q22 24 50 12',
-'M50 94 C88 78 18 66 62 48 S34 25 50 12',
-'M50 94 L50 72 Q12 58 50 46 T50 12',
-'M50 94 Q82 78 42 64 Q12 48 58 34 Q72 24 50 12'
-];
-let v=document.createElementNS('http://www.w3.org/2000/svg','svg');
-v.setAttribute('viewBox','0 0 100 100');
-let g=document.createElementNS('http://www.w3.org/2000/svg','g');
-g.setAttribute('transform','rotate('+[0,90,180,270][t.dIndex]+' 50 50)');
-let path=document.createElementNS('http://www.w3.org/2000/svg','path');
-path.setAttribute('d',patterns[t.pathIndex]);
-path.setAttribute('fill','none');path.setAttribute('stroke','#071849');
-path.setAttribute('stroke-width','5.2');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
-g.appendChild(path);
-let head=document.createElementNS('http://www.w3.org/2000/svg','path');
-head.setAttribute('d','M50 2 L40 20 L60 20 Z');head.setAttribute('fill','#071849');
-g.appendChild(head);v.appendChild(g);return v
-}
+const NS='http://www.w3.org/2000/svg';
 function makeLevel(){
-cols=8;rows=12;tiles=[];
-let cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y});
-const cx=(cols-1)/2,cy=(rows-1)/2;
-cells.sort((a,b)=>((a.x-cx)**2+(a.y-cy)**2)-((b.x-cx)**2+(b.y-cy)**2));
-for(const cell of cells){
-let available=dirs.map((d,i)=>({d,i})).filter(({d})=>{
-let x=cell.x+d.dx,y=cell.y+d.dy;
-while(x>=0&&y>=0&&x<cols&&y<rows){
-if(tiles.some(q=>q.x===x&&q.y===y&&q.on))return false;
-x+=d.dx;y+=d.dy
+ paths=[]; const occupied=new Set(); let wanted=Math.min(62,34+Math.floor(level*1.2)), attempts=0;
+ while(paths.length<wanted && attempts++<5000){
+  let x=Math.floor(Math.random()*cols),y=Math.floor(Math.random()*rows), cells=[{x,y}], seen=new Set([x+','+y]);
+  let len=3+Math.floor(Math.random()*7);
+  for(let k=1;k<len;k++){
+   let opts=dirs.map(d=>({x:cells[cells.length-1].x+d.dx,y:cells[cells.length-1].y+d.dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<cols&&p.y<rows&&!occupied.has(p.x+','+p.y)&&!seen.has(p.x+','+p.y));
+   if(!opts.length)break;
+   let p=opts[Math.floor(Math.random()*opts.length)];cells.push(p);seen.add(p.x+','+p.y);
+  }
+  if(cells.length<3)continue;
+  // Arrowhead is at one end; direction points outward from the previous cell.
+  if(Math.random()<.5)cells.reverse();
+  const head=cells[cells.length-1], prev=cells[cells.length-2];
+  const d={dx:Math.sign(head.x-prev.x),dy:Math.sign(head.y-prev.y)};
+  const p={cells,head,d,on:true,busy:false}; paths.push(p);
+  cells.forEach(c=>occupied.add(c.x+','+c.y));
+ }
+ render();
 }
-return true
-});
-let pick=available[Math.floor(Math.random()*available.length)];
-tiles.push({x:cell.x,y:cell.y,d:pick.d,dIndex:pick.i,pathIndex:Math.floor(Math.random()*6),on:true,busy:false})
+function canExit(p){
+ let x=p.head.x+p.d.dx,y=p.head.y+p.d.dy;
+ while(x>=0&&y>=0&&x<cols&&y<rows){
+  if(paths.some(q=>q!==p&&q.on&&q.cells.some(c=>c.x===x&&c.y===y)))return false;
+  x+=p.d.dx;y+=p.d.dy;
+ }
+ return true;
 }
-tiles.sort((a,b)=>a.y-b.y||a.x-b.x);locked=false;render()
-}
-function updateStatus(){
-$('level').textContent='Level '+level;
-$('left').textContent=tiles.filter(t=>t.on).length;
-$('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ')
-}
+function svgEl(tag,attrs){let e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
 function render(){
-updateStatus();let b=$('board');
-b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
-b.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
-b.style.aspectRatio=cols+'/'+rows;b.innerHTML='';
-tiles.forEach((t,i)=>{let e=document.createElement('button');
-e.className='arrow'+(!t.on?' gone':'');e.type='button';e.setAttribute('aria-label','Arrow');
-if(t.on){e.appendChild(svgFor(t));}else e.disabled=true;
-e.onclick=()=>tap(i);b.appendChild(e)})
+ $('level').textContent='Level '+level;$('left').textContent=paths.filter(p=>p.on).length;
+ $('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ');
+ const svg=svgEl('svg',{viewBox:'0 0 800 1200',width:'100%',height:'100%',role:'img','aria-label':'Arrow puzzle board'});
+ paths.forEach((p,i)=>{
+  if(!p.on)return;
+  const pts=p.cells.map(c=>(c.x+.5)*100+','+((c.y+.5)*100)).join(' ');
+  const g=svgEl('g',{style:'cursor:pointer;transition:opacity .28s,transform .28s;transform-box:fill-box;transform-origin:center'});
+  const line=svgEl('polyline',{points:pts,fill:'none',stroke:'#071849','stroke-width':'5.5','stroke-linecap':'round','stroke-linejoin':'round'});
+  const hx=(p.head.x+.5)*100,hy=(p.head.y+.5)*100,dx=p.d.dx,dy=p.d.dy;
+  const tipx=hx+dx*15,tipy=hy+dy*15, bx=hx-dx*9,by=hy-dy*9;
+  const px=-dy*8,py=dx*8;
+  const head=svgEl('polygon',{points:`${tipx},${tipy} ${bx+px},${by+py} ${bx-px},${by-py}`,fill:'#071849'});
+  g.append(line,head);g.addEventListener('click',()=>tap(i,g));svg.appendChild(g);
+ });
+ $('board').innerHTML='';$('board').appendChild(svg);
 }
 function show(title,txt,button){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalButton').textContent=button;$('overlay').style.display='flex'}
-function tap(i){
-if(locked)return;
-const t=tiles[i];if(!t||!t.on||t.busy)return;
-const e=$('board').children[i];t.busy=true;
-if(canExit(i)){
-e.classList.add('moving');
-const shift=130;
-e.style.transform=t.d.dx===1?'translateX('+shift+'vw)':t.d.dx===-1?'translateX(-'+shift+'vw)':t.d.dy===1?'translateY('+shift+'vh)':'translateY(-'+shift+'vh)';
-$('message').textContent='Nice move!';
-setTimeout(()=>{t.on=false;t.busy=false;render();if(!tiles.some(q=>q.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}},300);
-}else{
-hearts--;updateStatus();e.classList.add('shake');
-$('message').textContent='Blocked! One heart lost.';
-setTimeout(()=>{t.busy=false;e.classList.remove('shake')},320);
-if(hearts<=0){locked=true;setTimeout(()=>show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN'),340)}
+function tap(i,g){
+ if(locked)return;const p=paths[i];if(!p||!p.on||p.busy)return;p.busy=true;
+ if(canExit(p)){
+  const tx=p.d.dx*900,ty=p.d.dy*1300;g.style.transform=`translate(${tx}px,${ty}px)`;g.style.opacity='0';
+  $('message').textContent='Nice move!';
+  setTimeout(()=>{p.on=false;p.busy=false;render();if(!paths.some(q=>q.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}},300);
+ }else{
+  hearts--;$('hearts').textContent=Array.from({length:3},(_,j)=>j<hearts?'♥':'♡').join(' ');
+  g.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:260});
+  $('message').textContent='Blocked! One heart lost.';setTimeout(()=>p.busy=false,280);
+  if(hearts<=0){locked=true;setTimeout(()=>show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN'),300)}
+ }
 }
-}
-function showHint(){let i=tiles.findIndex((t,k)=>t.on&&canExit(k));$('message').textContent=i<0?'No clear arrow right now.':'Hint: try an arrow pointing '+dirs[tiles[i].dIndex].s}
-$('hint').onclick=()=>{let used=false;try{used=localStorage.getItem('arrowMasterFreeHintUsed')==='yes'}catch(e){}if(!used){try{localStorage.setItem('arrowMasterFreeHintUsed','yes')}catch(e){}showHint();$('message').textContent='Your first hint is FREE! '+$('message').textContent;$('hint').querySelector('.count').textContent='AD';}else{$('message').textContent='Your free hint has been used. Watch an ad for another hint (ad service not connected yet).'}};
-$('erase').onclick=()=>{$('message').textContent='Eraser booster selected.'};
-$('hammer').onclick=()=>{$('message').textContent='Hammer booster selected.'};
-$('ruler').onclick=()=>{$('message').textContent='Ruler booster selected.'};
-$('modalButton').onclick=()=>{if(hearts<=0){level=1;hearts=3}else{level++}$('overlay').style.display='none';makeLevel();$('message').textContent='Level '+level+' — good luck!'};
+function showHint(){let p=paths.find(q=>q.on&&canExit(q));$('message').textContent=p?'Hint: tap a clear arrow at the edge of the path.':'No clear arrow right now.'}
+$('hint').onclick=()=>{let used=false;try{used=localStorage.getItem('arrowMasterFreeHintUsed')==='yes'}catch(e){}if(!used){try{localStorage.setItem('arrowMasterFreeHintUsed','yes')}catch(e){}showHint();$('message').textContent='Your first hint is FREE! '+$('message').textContent}else $('message').textContent='Your free hint has been used. Ad service is not connected yet.'};
+['erase','hammer','ruler'].forEach(id=>$(id).onclick=()=>$('message').textContent='Booster selected.');
+$('modalButton').onclick=()=>{if(hearts<=0){level=1;hearts=3}else level++;locked=false;$('overlay').style.display='none';makeLevel();$('message').textContent='Level '+level+' — good luck!'};
 makeLevel();
 </script></body></html>
