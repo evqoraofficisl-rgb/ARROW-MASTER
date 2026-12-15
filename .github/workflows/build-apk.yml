@@ -1,8 +1,8 @@
-name: Build ARROW MASTER APK
+name: Build ARROW TAP PUZZLE APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ arrow-tap-puzzle ]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,6 @@ jobs:
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: ARROW-MASTER-debug-apk
+          name: ARROW-TAP-PUZZLE-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
