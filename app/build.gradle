@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.arrowmaster.game'
+    namespace 'com.evqora.arrowtap'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.arrowmaster.game'
+        applicationId 'com.evqora.arrowtap'
         minSdk 23
         targetSdk 35
         versionCode 1
