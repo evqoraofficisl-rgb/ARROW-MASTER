@@ -1,128 +1,102 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#ffffff"><title>ARROW MASTER</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><title>Arrow Tap Puzzle</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#dfe5ed;color:#101b42}
-.game{width:100%;max-width:560px;margin:0 auto;background:#fff;min-height:100vh;border-radius:0 0 18px 18px;box-shadow:0 4px 16px #25334a20;display:flex;flex-direction:column;padding:14px 14px 18px}
-.top{height:54px;display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center}
-.back,.settings{border:0;background:transparent;color:#3989ef;font-size:34px;line-height:1}
-.level{font-size:25px;font-weight:700;color:#111}
-.info{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin:14px 0 8px;gap:8px}
-.pill{background:#f0f4fa;color:#596579;border-radius:20px;padding:12px 10px;font-size:18px;font-weight:700;text-align:center;white-space:nowrap}
-.hearts{font-size:34px;letter-spacing:4px;color:#ff4141;text-align:center;white-space:nowrap}
-.board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 0;min-height:0}
-#board{width:100%;height:auto;aspect-ratio:8/12;max-height:calc(100vh - 340px);min-height:420px;touch-action:manipulation;overflow:visible;display:block}
-#board svg{width:100%;height:100%;display:block;overflow:visible}
-.boosters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 12px 4px;margin-top:auto}
-.boost{position:relative;border:0;background:#fff;border-radius:50%;width:min(21vw,82px);height:min(21vw,82px);max-width:82px;max-height:82px;justify-self:center;box-shadow:0 3px 12px #8aa2c744,inset 0 0 0 2px #f2f6fb;font-size:32px}
-.count{position:absolute;right:-3px;top:-5px;background:#4597f5;color:white;border-radius:20px;padding:5px 9px;font-size:15px;font-weight:700}
-.message{text-align:center;color:#71809a;font-size:12px;min-height:18px;padding:5px}
-.overlay{position:fixed;inset:0;background:#07122dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
-.modal{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:25px;text-align:center;color:#101b42}
-.modal p{color:#63718a;line-height:1.5}.action{border:0;border-radius:14px;padding:14px 22px;background:#3989ef;color:white;font-weight:800;font-size:15px}
-@media(max-height:760px){#board{min-height:350px;max-height:calc(100vh - 290px)}.boosters{padding-top:2px}.boost{width:66px;height:66px}}
-</style></head><body><main class="game">
-<header class="top"><button class="back" aria-label="Back">‹</button><div class="level" id="level">Level 1</div><button class="settings" aria-label="Settings">⚙</button></header>
-<section class="info"><div class="pill">➤ <span id="left">96</span></div><div class="hearts" id="hearts">♥ ♥ ♥</div><div class="pill">Normal</div></section>
-<section class="board-wrap"><div id="board"></div></section>
-<div class="message" id="message">Clear all 96 arrows to finish Level 1.</div>
-<section class="boosters"><button class="boost" id="hint" aria-label="Hint">💡<span class="count">Ad</span></button><button class="boost" id="erase" aria-label="Eraser">🧽<span class="count">2</span></button><button class="boost" id="hammer" aria-label="Hammer">🔨<span class="count">2</span></button><button class="boost" id="ruler" aria-label="Ruler">📏<span class="count">5</span></button></section>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1b2742;--ink:#f5f7ff;--muted:#9aa8c5;--cyan:#61e6df;--gold:#ffd36a;--red:#ff6e83}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 10%,#1b2a49 0%,#0b1020 62%);display:flex;justify-content:center}
+#app{width:100%;max-width:520px;height:100dvh;min-height:540px;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);display:flex;flex-direction:column}
+.topline{height:58px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:13px;letter-spacing:3px;font-weight:900;color:var(--cyan)}.iconbtn{border:1px solid #33415f;background:#17213a;color:var(--ink);width:42px;height:42px;border-radius:14px;font-size:18px}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.active{display:flex}
+.hero{margin:auto 0;text-align:center}.logo{font-size:clamp(38px,10vw,56px);font-weight:950;letter-spacing:-2px;line-height:.95}.logo span{color:var(--cyan)}.sub{color:var(--muted);font-size:14px;margin:16px 0 34px}
+.primary,.secondary{width:100%;border:0;border-radius:17px;padding:17px 18px;font-size:16px;font-weight:850;letter-spacing:.2px}.primary{background:linear-gradient(135deg,#6af0df,#50c9d5);color:#071322;box-shadow:0 9px 28px #4de3d52b}.secondary{background:#202c47;color:var(--ink);border:1px solid #354463;margin-top:11px}
+.modebar{display:flex;gap:8px;margin:18px 0}.mode{flex:1;border:1px solid #354463;border-radius:13px;padding:11px 6px;background:#141e34;color:var(--muted);font-size:12px;font-weight:800}.mode.selected{color:var(--cyan);border-color:var(--cyan);background:#12303a}
+.sectiontitle{font-size:24px;font-weight:900;margin:20px 0 8px}.muted{color:var(--muted);font-size:13px}
+.levelgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:20px 0;overflow:auto;padding:4px 2px 18px}.leveltile{aspect-ratio:1;border-radius:16px;border:1px solid #34415e;background:#17223b;color:var(--ink);font-size:18px;font-weight:900}.leveltile.locked{opacity:.32}.leveltile.done{border-color:#9b813b;color:var(--gold)}.leveltile small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 12px}.hudbox{background:#151f36;border:1px solid #2b3956;border-radius:14px;padding:9px 12px;min-width:74px;text-align:center}.hudbox strong{display:block;font-size:18px}.hudbox small{font-size:10px;color:var(--muted);letter-spacing:1px}
+.boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0 12px}.board{width:min(100%,calc(100dvh - 300px));max-height:100%;aspect-ratio:1;background:linear-gradient(145deg,#151f36,#111a2d);border:1px solid #334361;border-radius:22px;padding:10px;box-shadow:0 22px 60px #0005;touch-action:pan-y}.board svg{width:100%;height:100%;display:block;overflow:visible}
+.arrow{cursor:pointer;touch-action:manipulation}.arrow .hit{stroke:transparent;stroke-width:30;stroke-linecap:round}.arrow .shaft{stroke:#72e8df;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 2px 4px #50ddd955)}.arrow .head{fill:#b4fff6;filter:drop-shadow(0 2px 4px #50ddd988)}.arrow.blocked .shaft,.arrow.blocked .head{stroke:var(--red);fill:var(--red);filter:drop-shadow(0 0 7px #ff6e83)}.arrow.hint .shaft,.arrow.hint .head{stroke:var(--gold);fill:var(--gold);filter:drop-shadow(0 0 9px #ffd36a)}
+.arrow.shake{animation:shake .28s ease}.arrow.launch{animation:launch .58s cubic-bezier(.18,.78,.2,1) forwards;pointer-events:none}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
+@keyframes launch{to{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.9)}}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:8px 0 14px}.control{border:1px solid #354463;background:#17223b;color:var(--ink);border-radius:15px;padding:12px 3px;font-size:12px;font-weight:800}.control b{display:block;font-size:19px;margin-bottom:3px}.control:active,.iconbtn:active,.primary:active{transform:scale(.97)}
+.message{height:20px;text-align:center;color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;background:#050914d9;display:none;align-items:center;justify-content:center;padding:24px;z-index:10}.modal.show{display:flex}.dialog{width:100%;max-width:380px;background:#18233b;border:1px solid #3a4a69;border-radius:24px;padding:25px;text-align:center;box-shadow:0 25px 80px #0009}.dialog h2{font-size:28px;margin:3px 0 8px}.stars{font-size:30px;color:var(--gold);letter-spacing:5px;margin:12px}.dialog p{color:var(--muted);font-size:14px;margin:8px 0 20px}
+.footer{font-size:10px;color:#71809d;text-align:center;padding:4px 0 9px}
+@media(max-height:700px){#app{min-height:0}.topline{height:48px}.board{width:min(100%,calc(100dvh - 270px))}.hud{padding-bottom:5px}.controls{padding-top:3px;padding-bottom:7px}.control{padding:8px 2px}}
+</style>
+</head>
+<body><main id="app">
+ <div class="topline"><div class="brand">ARROW / TAP PUZZLE</div><button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button></div>
+ <section class="screen active" id="home">
+  <div class="hero"><div class="logo">ARROW<br><span>TAP PUZZLE</span></div><div class="sub">Think ahead. Clear the path.</div>
+   <button class="primary" id="playBtn">PLAY NOW&nbsp; →</button><button class="secondary" id="levelsBtn">LEVEL SELECT</button>
+   <div class="modebar"><button class="mode selected" data-mode="moves">MOVES LIMIT</button><button class="mode" data-mode="relaxed">RELAXED</button></div>
+   <div class="muted">10 handcrafted puzzles · Play offline</div>
+  </div><div class="footer">A calm little challenge for your brain</div>
+ </section>
+ <section class="screen" id="levels"><div class="sectiontitle">Choose a level</div><div class="muted">Complete levels to unlock the next challenge.</div><div class="levelgrid" id="levelGrid"></div><button class="secondary" id="backHome">← BACK</button></section>
+ <section class="screen" id="game">
+  <div class="hud"><div class="hudbox"><small>LEVEL</small><strong id="levelNum">01</strong></div><div class="hudbox"><small>MOVES</small><strong id="movesNum">0</strong></div><div class="hudbox"><small>LEFT</small><strong id="leftNum">0</strong></div><button class="iconbtn" id="homeBtn" aria-label="Home">⌂</button></div>
+  <div class="boardwrap"><div class="board"><svg id="boardSvg" viewBox="0 0 400 400" role="group" aria-label="Arrow puzzle board"></svg></div></div>
+  <div class="message" id="message">Tap an arrow to clear its path.</div>
+  <div class="controls"><button class="control" id="undoBtn"><b>↶</b>UNDO</button><button class="control" id="restartBtn"><b>⟲</b>RESTART</button><button class="control" id="hintBtn"><b>✦</b>HINT</button><button class="control" id="soundBtn"><b>♫</b>SOUND</button></div>
+ </section>
 </main>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">LEVEL CLEARED!</h2><p id="modalText">Great work!</p><button class="action" id="modalButton">NEXT LEVEL</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">Level Clear!</h2><div class="stars" id="modalStars">★★★</div><p id="modalText">Great work.</p><button class="primary" id="modalPrimary">NEXT LEVEL →</button><button class="secondary" id="modalSecondary">LEVEL SELECT</button></div></div>
 <script>
-const cols=8, rows=12, dirs=[{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
-let level=1,paths=[],hearts=3,locked=false;
+'use strict';
+const LEVELS = [
+ {name:'First Steps',limit:5,arrows:[[2,3,'R',3]]},
+ {name:'Two in a Row',limit:7,arrows:[[0,2,'R',2],[4,2,'R',2],[2,5,'L',3]]},
+ {name:'Chain Reaction',limit:10,arrows:[[0,1,'R',2],[3,1,'R',2],[6,1,'R',2],[0,5,'L',2],[4,5,'L',2]]},
+ {name:'Cross Current',limit:12,arrows:[[0,0,'R',2],[3,0,'R',2],[6,0,'R',2],[0,3,'L',2],[4,3,'L',2],[1,6,'R',2],[5,6,'L',2]]},
+ {name:'Long Route',limit:15,arrows:[[0,1,'R',3],[4,1,'R',3],[0,3,'L',3],[4,3,'L',3],[0,5,'R',2],[3,5,'R',2],[6,5,'L',2],[2,7,'L',3]]},
+ {name:'Upward',limit:8,arrows:[[2,0,'D',2],[2,3,'D',2],[6,0,'D',2],[6,3,'D',2]]},
+ {name:'Downstream',limit:11,arrows:[[0,0,'D',2],[0,3,'D',2],[3,0,'U',2],[3,4,'U',2],[6,0,'D',2],[6,3,'D',2]]},
+ {name:'Vertical Lines',limit:13,arrows:[[1,0,'D',2],[1,3,'D',2],[1,6,'D',2],[4,0,'U',2],[4,3,'U',2],[7,0,'D',2],[7,3,'D',2]]},
+ {name:'Tight Passage',limit:16,arrows:[[0,0,'D',3],[0,4,'D',2],[2,0,'U',3],[2,4,'U',2],[5,0,'D',2],[5,3,'D',2],[7,0,'U',2],[7,4,'U',2]]},
+ {name:'Final Flow',limit:20,arrows:[[0,0,'D',2],[0,3,'D',2],[0,6,'D',2],[2,0,'U',2],[2,3,'U',2],[4,0,'D',2],[4,3,'D',2],[4,6,'D',2],[6,0,'U',2],[6,3,'U',2],[6,6,'U',2]]}
+];
+const V={R:[1,0],L:[-1,0],D:[0,1],U:[0,-1]};
 const $=id=>document.getElementById(id);
-const NS='http://www.w3.org/2000/svg';
-function makeLevel(){
- paths=[]; const occupied=new Set(), spacing=new Set();
- const wanted=Math.min(34,20+Math.floor(level*.45)); let attempts=0;
- // Build in reverse escape order: each newly placed arrow has a clear ray,
- // so removing arrows from newest to oldest always leaves a solvable board.
- while(paths.length<wanted && attempts++<18000){
-  const head={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};
-  const d=dirs[Math.floor(Math.random()*dirs.length)];
-  let rx=head.x+d.dx, ry=head.y+d.dy, rayClear=true;
-  while(rx>=0&&ry>=0&&rx<cols&&ry<rows){
-   if(occupied.has(rx+','+ry)){rayClear=false;break}
-   rx+=d.dx;ry+=d.dy;
-  }
-  if(!rayClear)continue;
-  const cells=[head], local=new Set([head.x+','+head.y]);
-  const prev={x:head.x-d.dx,y:head.y-d.dy};
-  if(prev.x<0||prev.y<0||prev.x>=cols||prev.y>=rows||spacing.has(prev.x+','+prev.y))continue;
-  cells.unshift(prev);local.add(prev.x+','+prev.y);
-  const target=3+Math.floor(Math.random()*4);
-  while(cells.length<target){
-   const tail=cells[0];
-   const opts=dirs.map(v=>({x:tail.x+v.dx,y:tail.y+v.dy}))
-    .filter(p=>p.x>=0&&p.y>=0&&p.x<cols&&p.y<rows&&!spacing.has(p.x+','+p.y)&&!local.has(p.x+','+p.y));
-   if(!opts.length)break;
-   const next=opts[Math.floor(Math.random()*opts.length)];
-   cells.unshift(next);local.add(next.x+','+next.y);
-  }
-  if(cells.length<3)continue;
-  const path={cells,head,d,on:true,busy:false};
-  paths.push(path);
-  cells.forEach(c=>{
-   occupied.add(c.x+','+c.y);
-   for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-    const nx=c.x+ox,ny=c.y+oy;
-    if(nx>=0&&ny>=0&&nx<cols&&ny<rows)spacing.add(nx+','+ny);
-   }
-  });
- }
- render();
-}
-function canExit(p){
- let x=p.head.x+p.d.dx,y=p.head.y+p.d.dy;
- while(x>=0&&y>=0&&x<cols&&y<rows){
-  if(paths.some(q=>q!==p&&q.on&&q.cells.some(c=>c.x===x&&c.y===y)))return false;
-  x+=p.d.dx;y+=p.d.dy;
- }
- return true;
-}
-function svgEl(tag,attrs){let e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
-function render(){
- $('level').textContent='Level '+level;$('left').textContent=paths.filter(p=>p.on).length;
- $('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ');
- const svg=svgEl('svg',{viewBox:'0 0 800 1200',width:'100%',height:'100%',role:'img','aria-label':'Arrow puzzle board'});
- paths.forEach((p,i)=>{
-  if(!p.on)return;
-  const pts=p.cells.map(c=>(c.x+.5)*100+','+((c.y+.5)*100)).join(' ');
-  const g=svgEl('g',{style:'cursor:pointer;transition:opacity .28s,transform .28s;transform-box:fill-box;transform-origin:center'});
-  const line=svgEl('polyline',{points:pts,fill:'none',stroke:'#071849','stroke-width':'5.5','stroke-linecap':'round','stroke-linejoin':'round'});
-  const hx=(p.head.x+.5)*100,hy=(p.head.y+.5)*100,dx=p.d.dx,dy=p.d.dy;
-  const tipx=hx+dx*15,tipy=hy+dy*15, bx=hx-dx*9,by=hy-dy*9;
-  const px=-dy*8,py=dx*8;
-  const head=svgEl('polygon',{points:`${tipx},${tipy} ${bx+px},${by+py} ${bx-px},${by-py}`,fill:'#071849'});
-  g.append(line,head);g.addEventListener('click',()=>tap(i,g));svg.appendChild(g);
- });
- $('board').innerHTML='';$('board').appendChild(svg);
-}
-function show(title,txt,button){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalButton').textContent=button;$('overlay').style.display='flex'}
-function tap(i,g){
- if(locked)return;const p=paths[i];if(!p||!p.on||p.busy)return;p.busy=true;
- if(canExit(p)){
-  $('message').textContent='Arrow is moving out…';
-  const tx=p.d.dx*1450,ty=p.d.dy*1750;
-  const motion=g.animate([
-   {transform:'translate(0px,0px) scale(1)',opacity:1,offset:0},
-   {transform:`translate(${tx*.72}px,${ty*.72}px) scale(1.035)`,opacity:1,offset:.72},
-   {transform:`translate(${tx}px,${ty}px) scale(.96)`,opacity:0,offset:1}
-  ],{duration:1050,easing:'cubic-bezier(.16,.78,.22,1)',fill:'forwards'});
-  motion.onfinish=()=>{p.on=false;p.busy=false;render();if(!paths.some(q=>q.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}};
- }else{
-  hearts--;$('hearts').textContent=Array.from({length:3},(_,j)=>j<hearts?'♥':'♡').join(' ');
-  g.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:260});
-  $('message').textContent='Blocked! One heart lost.';setTimeout(()=>p.busy=false,280);
-  if(hearts<=0){locked=true;setTimeout(()=>show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN'),300)}
- }
-}
-function showHint(){let p=paths.find(q=>q.on&&canExit(q));$('message').textContent=p?'Hint: tap a clear arrow at the edge of the path.':'No clear arrow right now.'}
-$('hint').onclick=()=>{let used=false;try{used=localStorage.getItem('arrowMasterFreeHintUsed')==='yes'}catch(e){}if(!used){try{localStorage.setItem('arrowMasterFreeHintUsed','yes')}catch(e){}showHint();$('message').textContent='Your first hint is FREE! '+$('message').textContent}else $('message').textContent='Your free hint has been used. Ad service is not connected yet.'};
-['erase','hammer','ruler'].forEach(id=>$(id).onclick=()=>$('message').textContent='Booster selected.');
-$('modalButton').onclick=()=>{if(hearts<=0){level=1;hearts=3}else level++;locked=false;$('overlay').style.display='none';makeLevel();$('message').textContent='Level '+level+' — good luck!'};
-makeLevel();
-</script></body></html>
+const saved=JSON.parse(localStorage.getItem('arrowTapSave')||'{}');
+let unlocked=Math.max(1,Math.min(10,saved.unlocked||1)), stars=saved.stars||{}, mode=saved.mode||'moves', level=1, arrows=[],moves=0,history=[],muted=!!saved.muted,vibrate=saved.vibrate!==false,active=false;
+function persist(){localStorage.setItem('arrowTapSave',JSON.stringify({unlocked,stars,mode,muted,vibrate}));}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));persist();}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function sound(type){if(muted)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!window.ctx)window.ctx=new C();const c=window.ctx,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);let f=type==='blocked'?115:type==='win'?660:type==='hint'?520:type==='launch'?390:260;o.frequency.setValueAtTime(f,c.currentTime);o.frequency.exponentialRampToValueAtTime(type==='blocked'?70:f*1.45,c.currentTime+.13);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.09,c.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.19);o.start();o.stop(c.currentTime+.2);}catch(e){}}
+function buzz(ms=18){if(vibrate&&navigator.vibrate)navigator.vibrate(ms);}
+function setMessage(t){$('message').textContent=t;}
+function makeArrows(){return LEVELS[level-1].arrows.map((a,i)=>({id:i,x:a[0],y:a[1],dir:a[2],len:a[3],gone:false}));}
+function cells(a){const [dx,dy]=V[a.dir],out=[];for(let n=0;n<a.len;n++)out.push([a.x+dx*n,a.y+dy*n]);return out;}
+function occupancy(skip){const map=new Map();arrows.forEach(a=>{if(a.gone||a.id===skip)return;cells(a).forEach(([x,y])=>map.set(x+','+y,a.id));});return map;}
+function canExit(a){const [dx,dy]=V[a.dir],map=occupancy(a.id),[hx,hy]=cells(a).at(-1);let x=hx+dx,y=hy+dy;while(x>=0&&x<8&&y>=0&&y<8){const id=map.get(x+','+y);if(id!==undefined)return {ok:false,blocker:id};x+=dx;y+=dy;}return {ok:true};}
+function render(){const svg=$('boardSvg');svg.innerHTML='';const ns='http://www.w3.org/2000/svg';const cell=47.5,off=10;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',off+x*cell+2);r.setAttribute('y',off+y*cell+2);r.setAttribute('width',cell-4);r.setAttribute('height',cell-4);r.setAttribute('rx',9);r.setAttribute('fill',(x+y)%2?'#1a2943':'#19253d');r.setAttribute('opacity','.62');svg.appendChild(r);}
+ arrows.filter(a=>!a.gone).forEach(a=>{const [dx,dy]=V[a.dir],cs=cells(a),[tx,ty]=cs[0],[hx,hy]=cs.at(-1);const x1=off+tx*cell+cell/2,y1=off+ty*cell+cell/2,x2=off+hx*cell+cell/2,y2=off+hy*cell+cell/2;const g=document.createElementNS(ns,'g');g.setAttribute('class','arrow');g.dataset.id=a.id;g.setAttribute('role','button');g.setAttribute('aria-label','Arrow '+a.dir);const hit=document.createElementNS(ns,'line');hit.setAttribute('x1',x1);hit.setAttribute('y1',y1);hit.setAttribute('x2',x2);hit.setAttribute('y2',y2);hit.setAttribute('class','hit');g.appendChild(hit);const line=document.createElementNS(ns,'line');line.setAttribute('x1',x1-dx*8);line.setAttribute('y1',y1-dy*8);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('class','shaft');g.appendChild(line);const head=document.createElementNS(ns,'path');const bx=x2-dx*12,by=y2-dy*12,px=-dy*8,py=dx*8;head.setAttribute('d',`M ${x2} ${y2} L ${bx+px} ${by+py} L ${bx-px} ${by-py} Z`);head.setAttribute('class','head');g.appendChild(head);g.addEventListener('pointerup',e=>{e.preventDefault();tap(a.id);});svg.appendChild(g);});$('levelNum').textContent=String(level).padStart(2,'0');$('movesNum').textContent=moves;$('leftNum').textContent=arrows.filter(a=>!a.gone).length;$('undoBtn').disabled=history.length===0;}
+function startLevel(n){level=Math.max(1,Math.min(10,n));arrows=makeArrows();moves=0;history=[];active=true;show('game');setMessage(mode==='moves'?'Clear the board within the move limit.':'Relax and solve at your own pace.');render();}
+function snapshot(){history.push({arrows:arrows.map(a=>({...a})),moves});if(history.length>30)history.shift();}
+function tap(id){if(!active)return;const a=arrows.find(v=>v.id===id);if(!a||a.gone)return;snapshot();moves++;const result=canExit(a);if(!result.ok){const el=document.querySelector('.arrow[data-id="'+id+'"]'),block=document.querySelector('.arrow[data-id="'+result.blocker+'"]');if(el){el.classList.add('shake','blocked');setTimeout(()=>el.classList.remove('shake','blocked'),420);}if(block){block.classList.add('blocked');setTimeout(()=>block.classList.remove('blocked'),520);}sound('blocked');buzz(45);setMessage('Blocked! Clear the arrow in front first.');renderAfterBlocked(id,result.blocker);if(mode==='moves'&&moves>=LEVELS[level-1].limit)setTimeout(()=>finish(false),480);return;}
+ const el=document.querySelector('.arrow[data-id="'+id+'"]');if(el){const [dx,dy]=V[a.dir];el.style.setProperty('--tx',(dx*520)+'px');el.style.setProperty('--ty',(dy*520)+'px');el.classList.add('launch');}a.gone=true;sound('launch');buzz(10);setMessage('Nice move!');setTimeout(()=>{render();if(arrows.every(v=>v.gone)){finish(true);}else if(mode==='moves'&&moves>=LEVELS[level-1].limit){finish(false);}},590);renderHudOnly();}
+function renderAfterBlocked(id,blocker){$('movesNum').textContent=moves;$('undoBtn').disabled=history.length===0;}
+function renderHudOnly(){$('movesNum').textContent=moves;$('leftNum').textContent=arrows.filter(a=>!a.gone).length;}
+function finish(win){if(!active)return;active=false;if(win){const limit=LEVELS[level-1].limit,remaining=mode==='moves'?Math.max(0,limit-moves):0,earned=mode==='relaxed'?2:(remaining>=Math.ceil(limit*.45)?3:remaining>0?2:1);stars[level]=Math.max(stars[level]||0,earned);unlocked=Math.max(unlocked,Math.min(10,level+1));persist();sound('win');$('modalTitle').textContent='Level Clear!';$('modalStars').textContent='★'.repeat(earned)+'☆'.repeat(3-earned);$('modalText').textContent='You cleared every arrow. Great thinking!';$('modalPrimary').textContent=level===10?'PLAY AGAIN':'NEXT LEVEL →';}else{$('modalTitle').textContent='Out of moves';$('modalStars').textContent='↻';$('modalText').textContent='Try a different order. You can undo or restart the level.';$('modalPrimary').textContent='TRY AGAIN';} $('modalSecondary').textContent='LEVEL SELECT';$('modal').classList.add('show');}
+$('modalPrimary').addEventListener('click',()=>{$('modal').classList.remove('show');if(level<10&&arrows.every(a=>a.gone))startLevel(level+1);else startLevel(level);});
+$('modalSecondary').addEventListener('click',()=>{$('modal').classList.remove('show');renderLevels();show('levels');});
+$('playBtn').addEventListener('click',()=>startLevel(Math.min(unlocked,10)));
+$('levelsBtn').addEventListener('click',()=>{renderLevels();show('levels');});
+$('backHome').addEventListener('click',()=>show('home'));
+$('homeBtn').addEventListener('click',()=>{active=false;show('home');});
+$('restartBtn').addEventListener('click',()=>startLevel(level));
+$('undoBtn').addEventListener('click',()=>{const s=history.pop();if(!s)return;arrows=s.arrows.map(a=>({...a}));moves=s.moves;active=true;setMessage('Last move undone.');render();});
+$('hintBtn').addEventListener('click',()=>{const a=arrows.find(v=>!v.gone&&canExit(v).ok);if(!a){setMessage('No clear arrow yet. Find the blocker.');sound('blocked');return;}const el=document.querySelector('.arrow[data-id="'+a.id+'"]');if(el){el.classList.add('hint');setTimeout(()=>el.classList.remove('hint'),1300);}sound('hint');buzz(12);setMessage('Try the glowing arrow.');});
+function renderLevels(){const grid=$('levelGrid');grid.innerHTML='';for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='leveltile'+(i>unlocked?' locked':'')+(stars[i]?' done':'');b.disabled=i>unlocked;b.innerHTML=i+'<small>'+(stars[i]?'★'.repeat(stars[i]):i>unlocked?'LOCKED':'PLAY')+'</small>';b.addEventListener('click',()=>startLevel(i));grid.appendChild(b);}}
+$('settingsBtn').addEventListener('click',()=>{vibrate=!vibrate;persist();$('settingsBtn').textContent=vibrate?'⚙':'⚙';setMessage('Vibration '+(vibrate?'on':'off')+' · Sound toggle is in game.');});
+$('soundBtn').addEventListener('click',()=>{muted=!muted;persist();$('soundBtn').innerHTML='<b>'+(muted?'🔇':'♫')+'</b>'+(muted?'MUTED':'SOUND');if(!muted)sound('tap');});
+setMode(mode);renderLevels();
+</script>
+</body></html>
