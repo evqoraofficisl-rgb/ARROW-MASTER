@@ -11,11 +11,11 @@
 .info{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin:14px 0 8px;gap:8px}
 .pill{background:#f0f4fa;color:#596579;border-radius:20px;padding:12px 10px;font-size:18px;font-weight:700;text-align:center;white-space:nowrap}
 .hearts{font-size:34px;letter-spacing:4px;color:#ff4141;text-align:center;white-space:nowrap}
-.board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;min-height:0}
+.board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 0;min-height:0}
 #board{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:0;aspect-ratio:8/12;max-height:calc(100vh - 340px);min-height:420px;touch-action:manipulation}
 .arrow{border:0;background:transparent;padding:1px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
 .arrow svg{width:100%;height:100%;overflow:visible}
-.arrow path{fill:none;stroke:#071849;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
+.arrow path{fill:none;stroke:#071849;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}.arrow .head{fill:#071849;stroke:none}
 .arrow .head{fill:#071849;stroke:none}
 .arrow:active{opacity:.55;transform:scale(.94)}.arrow.gone{visibility:hidden;pointer-events:none}
 .boosters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 12px 4px;margin-top:auto}
@@ -30,7 +30,7 @@
 <header class="top"><button class="back" aria-label="Back">‹</button><div class="level" id="level">Level 1</div><button class="settings" aria-label="Settings">⚙</button></header>
 <section class="info"><div class="pill">➤ <span id="left">96</span></div><div class="hearts" id="hearts">♥ ♥ ♥</div><div class="pill">Normal</div></section>
 <section class="board-wrap"><div id="board"></div></section>
-<div class="message" id="message">Tap arrows with a clear path to the edge.</div>
+<div class="message" id="message">Clear all 92 arrows to finish Level 1.</div>
 <section class="boosters"><button class="boost" id="hint" aria-label="Hint">💡<span class="count">Ad</span></button><button class="boost" id="erase" aria-label="Eraser">🧽<span class="count">2</span></button><button class="boost" id="hammer" aria-label="Hammer">🔨<span class="count">2</span></button><button class="boost" id="ruler" aria-label="Ruler">📏<span class="count">5</span></button></section>
 </main>
 <div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">LEVEL CLEARED!</h2><p id="modalText">Great work!</p><button class="action" id="modalButton">NEXT LEVEL</button></div></div>
@@ -46,8 +46,8 @@ function pathFor(d){const patterns=[
 ' M82 78 L52 78 L52 48 L14 48'
 ];return patterns[d]}
 function svgFor(t){let p=pathFor(t.dIndex);let end=[ [50,12],[86,52],[50,88],[14,48] ][t.dIndex];let v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 100');let path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',p);v.appendChild(path);let poly=document.createElementNS('http://www.w3.org/2000/svg','path');let points=t.dIndex===0?'M50 2 L40 20 L60 20 Z':t.dIndex===1?'M96 52 L78 42 L78 62 Z':t.dIndex===2?'M50 98 L40 80 L60 80 Z':'M4 48 L22 38 L22 58 Z';poly.setAttribute('d',points);poly.setAttribute('class','head');v.appendChild(poly);return v}
-function makeLevel(){cols=8;rows=Math.min(16,12+Math.floor((level-1)/8));tiles=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let dIndex=Math.floor(Math.random()*4);tiles.push({x,y,d:dirs[dIndex],dIndex,on:true})}locked=false;render()}
-function render(){ $('level').textContent='Level '+level;$('left').textContent=tiles.filter(t=>t.on).length;$('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ');let b=$('board');b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';b.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';b.style.aspectRatio=cols+'/'+rows;b.innerHTML='';tiles.forEach((t,i)=>{let e=document.createElement('button');e.className='arrow'+(!t.on?' gone':'');e.type='button';e.setAttribute('aria-label','Arrow');if(t.on)e.appendChild(svgFor(t));e.onclick=()=>tap(i);b.appendChild(e)})}
+function makeLevel(){cols=8;rows=12;tiles=[];let cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y});for(let i=cells.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}let amount=Math.min(cells.length,92+Math.floor((level-1)/3)*4);cells.slice(0,amount).forEach(({x,y})=>{let dIndex=Math.floor(Math.random()*4);tiles.push({x,y,d:dirs[dIndex],dIndex,on:true})});cells.slice(amount).forEach(({x,y})=>tiles.push({x,y,on:false,dIndex:0,d:dirs[0]}));tiles.sort((a,b)=>a.y-b.y||a.x-b.x);locked=false;render()}
+function render(){ $('level').textContent='Level '+level;$('left').textContent=tiles.filter(t=>t.on).length;$('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ');let b=$('board');b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';b.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';b.style.aspectRatio=cols+'/'+rows;b.innerHTML='';tiles.forEach((t,i)=>{let e=document.createElement('button');e.className='arrow'+(!t.on?' gone':'');e.type='button';e.setAttribute('aria-label','Arrow');if(t.on)e.appendChild(svgFor(t));else e.disabled=true;e.onclick=()=>tap(i);b.appendChild(e)})}
 function show(title,txt,button){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalButton').textContent=button;$('overlay').style.display='flex'}
 function tap(i){if(locked||!tiles[i].on)return;if(canExit(i)){tiles[i].on=false;render();$('message').textContent='Nice move!';if(!tiles.some(t=>t.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}}else{hearts--;render();$('message').textContent='Blocked! One heart lost.';if(hearts<=0){locked=true;show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN')}}}
 $('hint').onclick=()=>{let i=tiles.findIndex((t,k)=>t.on&&canExit(k));$('message').textContent=i<0?'No clear arrow right now.':'Hint: try an arrow pointing '+dirs[tiles[i].dIndex].s};
