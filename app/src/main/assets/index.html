@@ -17,7 +17,11 @@
 .arrow svg{width:100%;height:100%;overflow:visible}
 .arrow path{fill:none;stroke:#071849;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}.arrow .head{fill:#071849;stroke:none}
 .arrow .head{fill:#071849;stroke:none}
-.arrow:active{opacity:.55;transform:scale(.94)}.arrow.gone{visibility:hidden;pointer-events:none}
+.arrow:active{opacity:.8}.arrow.gone{visibility:hidden;pointer-events:none}
+.arrow{transition:transform .28s ease,opacity .28s ease;will-change:transform,opacity}
+.arrow.moving{opacity:0}
+.arrow.shake{animation:blockedShake .28s ease}
+@keyframes blockedShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .boosters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 12px 4px;margin-top:auto}
 .boost{position:relative;border:0;background:#fff;border-radius:50%;width:min(21vw,82px);height:min(21vw,82px);max-width:82px;max-height:82px;justify-self:center;box-shadow:0 3px 12px #8aa2c744, inset 0 0 0 2px #f2f6fb;font-size:32px}
 .count{position:absolute;right:-3px;top:-5px;background:#4597f5;color:white;border-radius:20px;padding:5px 9px;font-size:15px;font-weight:700}
@@ -48,14 +52,12 @@ const patterns=[
 'M50 94 L50 72 Q12 58 50 46 T50 12',
 'M50 94 Q82 78 42 64 Q12 48 58 34 Q72 24 50 12'
 ];
-const p=patterns[Math.floor(Math.random()*patterns.length)];
-const rotations=[0,90,180,270];
 let v=document.createElementNS('http://www.w3.org/2000/svg','svg');
 v.setAttribute('viewBox','0 0 100 100');
 let g=document.createElementNS('http://www.w3.org/2000/svg','g');
-g.setAttribute('transform','rotate('+rotations[t.dIndex]+' 50 50)');
+g.setAttribute('transform','rotate('+[0,90,180,270][t.dIndex]+' 50 50)');
 let path=document.createElementNS('http://www.w3.org/2000/svg','path');
-path.setAttribute('d',p);
+path.setAttribute('d',patterns[t.pathIndex]);
 path.setAttribute('fill','none');path.setAttribute('stroke','#071849');
 path.setAttribute('stroke-width','5.2');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
 g.appendChild(path);
@@ -63,10 +65,46 @@ let head=document.createElementNS('http://www.w3.org/2000/svg','path');
 head.setAttribute('d','M50 2 L40 20 L60 20 Z');head.setAttribute('fill','#071849');
 g.appendChild(head);v.appendChild(g);return v
 }
-function makeLevel(){cols=8;rows=12;tiles=[];let cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y});for(let i=cells.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}let amount=Math.min(cells.length,96);cells.slice(0,amount).forEach(({x,y})=>{let dIndex=Math.floor(Math.random()*4);tiles.push({x,y,d:dirs[dIndex],dIndex,on:true})});cells.slice(amount).forEach(({x,y})=>tiles.push({x,y,on:false,dIndex:0,d:dirs[0]}));tiles.sort((a,b)=>a.y-b.y||a.x-b.x);locked=false;render()}
-function render(){ $('level').textContent='Level '+level;$('left').textContent=tiles.filter(t=>t.on).length;$('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ');let b=$('board');b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';b.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';b.style.aspectRatio=cols+'/'+rows;b.innerHTML='';tiles.forEach((t,i)=>{let e=document.createElement('button');e.className='arrow'+(!t.on?' gone':'');e.type='button';e.setAttribute('aria-label','Arrow');if(t.on){e.appendChild(svgFor(t));}else e.disabled=true;e.onclick=()=>tap(i);b.appendChild(e)})}
+function makeLevel(){
+cols=8;rows=12;tiles=[];
+let cells=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y});
+for(let i=cells.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+cells.forEach(({x,y})=>{let dIndex=Math.floor(Math.random()*4);tiles.push({x,y,d:dirs[dIndex],dIndex,pathIndex:Math.floor(Math.random()*6),on:true,busy:false})});
+tiles.sort((a,b)=>a.y-b.y||a.x-b.x);locked=false;render()
+}
+function updateStatus(){
+$('level').textContent='Level '+level;
+$('left').textContent=tiles.filter(t=>t.on).length;
+$('hearts').textContent=Array.from({length:3},(_,i)=>i<hearts?'♥':'♡').join(' ')
+}
+function render(){
+updateStatus();let b=$('board');
+b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+b.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
+b.style.aspectRatio=cols+'/'+rows;b.innerHTML='';
+tiles.forEach((t,i)=>{let e=document.createElement('button');
+e.className='arrow'+(!t.on?' gone':'');e.type='button';e.setAttribute('aria-label','Arrow');
+if(t.on){e.appendChild(svgFor(t));}else e.disabled=true;
+e.onclick=()=>tap(i);b.appendChild(e)})
+}
 function show(title,txt,button){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalButton').textContent=button;$('overlay').style.display='flex'}
-function tap(i){if(locked||!tiles[i].on)return;if(canExit(i)){tiles[i].on=false;render();$('message').textContent='Nice move!';if(!tiles.some(t=>t.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}}else{hearts--;render();$('message').textContent='Blocked! One heart lost.';if(hearts<=0){locked=true;show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN')}}}
+function tap(i){
+if(locked)return;
+const t=tiles[i];if(!t||!t.on||t.busy)return;
+const e=$('board').children[i];t.busy=true;
+if(canExit(i)){
+e.classList.add('moving');
+const shift=130;
+e.style.transform=t.d.dx===1?'translateX('+shift+'vw)':t.d.dx===-1?'translateX(-'+shift+'vw)':t.d.dy===1?'translateY('+shift+'vh)':'translateY(-'+shift+'vh)';
+$('message').textContent='Nice move!';
+setTimeout(()=>{t.on=false;t.busy=false;render();if(!tiles.some(q=>q.on)){locked=true;show('LEVEL CLEARED!','All arrows cleared. Ready for the next puzzle?','NEXT LEVEL')}},300);
+}else{
+hearts--;updateStatus();e.classList.add('shake');
+$('message').textContent='Blocked! One heart lost.';
+setTimeout(()=>{t.busy=false;e.classList.remove('shake')},320);
+if(hearts<=0){locked=true;setTimeout(()=>show('GAME OVER','All three hearts are used. Start again from Level 1.','START AGAIN'),340)}
+}
+}
 function showHint(){let i=tiles.findIndex((t,k)=>t.on&&canExit(k));$('message').textContent=i<0?'No clear arrow right now.':'Hint: try an arrow pointing '+dirs[tiles[i].dIndex].s}
 $('hint').onclick=()=>{let used=false;try{used=localStorage.getItem('arrowMasterFreeHintUsed')==='yes'}catch(e){}if(!used){try{localStorage.setItem('arrowMasterFreeHintUsed','yes')}catch(e){}showHint();$('message').textContent='Your first hint is FREE! '+$('message').textContent;$('hint').querySelector('.count').textContent='AD';}else{$('message').textContent='Your free hint has been used. Watch an ad for another hint (ad service not connected yet).'}};
 $('erase').onclick=()=>{$('message').textContent='Eraser booster selected.'};
